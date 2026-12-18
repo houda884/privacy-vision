@@ -1,0 +1,16 @@
+FROM python:3.11-slim AS base
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
+RUN apt-get update && apt-get install -y --no-install-recommends libglib2.0-0 \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY requirements-edge.txt .
+# PyTorch CPU (évite ~2 Go de CUDA sur un PC sans GPU) ; Jetson : utiliser l'image NVIDIA L4T.
+RUN pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu \
+    && pip install -r requirements-edge.txt
+COPY pyproject.toml README.md ./
+COPY src ./src
+RUN pip install --no-deps .
+RUN useradd -r -u 10001 -s /usr/sbin/nologin pv && mkdir -p /data/clips && chown -R 10001 /data
+USER 10001
+ENTRYPOINT ["python", "-m", "privacyvision"]
+CMD ["run", "--config", "/app/configs/cameras.docker.yaml"]

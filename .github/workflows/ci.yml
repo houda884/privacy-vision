@@ -1,0 +1,32 @@
+name: ci
+on: [push, pull_request, workflow_dispatch]
+permissions: {contents: read}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11", cache: pip}
+      - run: pip install -r requirements-dev.txt scipy pandas
+      - run: ruff check src mlops scripts tests
+      - run: pytest -q
+      - name: Évaluation des événements (scénarios simulés)
+        run: python mlops/eval_events.py --out reports/events.json
+      - name: Barrière de qualité - test de la barrière elle-même (métriques de référence)
+        run: python mlops/quality_gate.py --metrics tests/fixtures/metrics_ok.json --events reports/events.json
+
+  model-gate:
+    # Barrière sur le jeu de test FIXE (données via DVC). À activer une fois le remote DVC configuré.
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[model]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11", cache: pip}
+      - run: pip install -r requirements-mlops.txt
+      - run: dvc pull data/person data/calib models/export
+      - run: |
+          python mlops/evaluate.py --weights models/export/model_int8.onnx --variant int8
+          python mlops/eval_events.py
+          python mlops/quality_gate.py --metrics reports/metrics_int8.json --events reports/events.json

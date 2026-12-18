@@ -1,0 +1,65 @@
+﻿detector:
+  backend: yolo
+  weights: yolov8n.pt
+  conf: 0.3
+  imgsz: 320
+  tracker: bytetrack.yaml
+
+privacy:
+  blur_method: gaussian
+  blur_strength: 31
+  face_model: models/face_detection_yunet_2023mar.onnx
+  always_blur_head: true
+  plate_model: null
+  plate_conf: 0.35
+  retention_days: 14
+  clips_dir: data/clips
+  pre_event_s: 1
+  post_event_s: 2
+
+alerts:
+  log: true
+  jsonl: data/events.jsonl
+  mqtt:
+   host: 127.0.0.1
+   port: 8883
+   username: edge
+   password: ${MQTT_EDGE_PASSWORD}
+   ca_certs: docker/mosquitto/certs/ca.crt
+monitoring:
+  prometheus_port: 9108
+  stats_csv: data/stats_cam1.csv
+  stats_interval_s: 60
+
+cameras:
+  - id: cam_demo
+    source: samples/demo_720p.mp4
+    detect_every_n: 3
+    clip_on: [intrusion]
+    channel: production
+
+    zones:
+      - name: zone_interdite
+        kind: restricted
+        max_dwell_s: 2
+        polygon:
+          - [0.45, 0.45]
+          - [0.72, 0.45]
+          - [0.72, 0.75]
+          - [0.45, 0.75]
+
+      - name: hall
+        kind: monitored
+        polygon:
+          - [0.80, 0.60]
+          - [0.98, 0.60]
+          - [0.98, 0.92]
+          - [0.80, 0.92]
+
+    lines:
+      - name: entree
+        start: [0.45, 0.70]
+        end: [0.95, 0.70]
+        invert: false
+
+

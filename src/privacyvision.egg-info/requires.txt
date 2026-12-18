@@ -1,0 +1,6 @@
+numpy
+PyYAML
+paho-mqtt>=2.0
+prometheus-client
+psutil
+opencv-python-headless

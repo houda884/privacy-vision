@@ -1,0 +1,29 @@
+﻿train:
+  base_model: yolov8n.pt
+  data: data/person/data.yaml     # jeu COCO-personnes / CrowdHuman converti (voir docs/DATA.md)
+  epochs: 10
+  imgsz: 640
+  batch: 4
+  seed: 42
+  device: ""
+export:
+  imgsz: 640
+  calib_dir: data/calib           # ~100 images SANS visages identifiables (ou floutÃ©es)
+  calib_samples: 100
+evaluate:
+  bench_video: samples/bench.mp4
+  bench_frames: 200
+gate:                             # barriÃ¨re de qualitÃ© (CI) : promotion si TOUT est respectÃ©
+  min_recall: 0.90
+  min_map50: 0.50
+  min_fps: 10
+  max_alert_latency_ms: 2000
+  min_blur_recall: 0.98
+  max_count_error: 0.10
+plates:                           # dÃ©tecteur de plaques (floutage), jeu annotÃ© localement
+  base_model: yolov8n.pt
+  data: data/plates_video/data.yaml
+  epochs: 10
+  imgsz: 640
+  batch: 4
+  seed: 42

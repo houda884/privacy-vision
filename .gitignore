@@ -1,0 +1,50 @@
+﻿# Python / venv
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets & certificats
+.env
+*.key
+docker/mosquitto/passwd
+docker/mosquitto/acl
+docker/mosquitto/certs/
+
+# Modèles (gérés par DVC / scripts)
+*.pt
+*.onnx
+models/*
+!models/.gitkeep
+
+# Vidéos et images (jamais dans Git)
+*.mp4
+*.avi
+*.mov
+*.mkv
+samples/*
+!samples/.gitkeep
+!samples/README.md
+
+# Données générées / clips / événements / calibration
+data/clips/
+data/calib/
+data/plates/
+data/plates_video/
+data/person/
+data/events.db
+data/events.jsonl
+data/stats_*.csv
+data/preview.png
+data/frame_*.jpg
+frame0.png
+samples/ma_frames/
+
+# Sorties MLOps
+runs/
+mlruns/
+mlflow.db
+reports/
+*.log

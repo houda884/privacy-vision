@@ -1,0 +1,48 @@
+name: security
+on:
+  push: {branches: [main]}
+  pull_request:
+  schedule: [{cron: "0 3 * * 1"}]
+permissions: {contents: read}
+jobs:
+  code-and-deps:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: gitleaks/gitleaks-action@v2
+        env: {GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install bandit pip-audit
+      - run: bandit -ll -r src mlops scripts
+      - run: pip-audit -r requirements-core.txt -r requirements-api.txt
+
+  containers:
+    runs-on: ubuntu-latest
+    permissions: {contents: read, id-token: write, packages: write}
+    strategy:
+      matrix: {image: [api, edge]}
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f docker/Dockerfile.${{ matrix.image }} -t pv-${{ matrix.image }}:${{ github.sha }} .
+      - name: SBOM (Syft)
+        uses: anchore/sbom-action@v0
+        with: {image: "pv-${{ matrix.image }}:${{ github.sha }}", format: spdx-json, output-file: "sbom-${{ matrix.image }}.json"}
+      - name: Scan Trivy (échec si HIGH/CRITICAL corrigeables)
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: pv-${{ matrix.image }}:${{ github.sha }}
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+      - name: Push + signature Cosign (sans clé, OIDC) sur main
+        if: github.ref == 'refs/heads/main'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+          REF=ghcr.io/${{ github.repository }}/pv-${{ matrix.image }}:${{ github.sha }}
+          docker tag pv-${{ matrix.image }}:${{ github.sha }} "$REF" && docker push "$REF"
+      - if: github.ref == 'refs/heads/main'
+        uses: sigstore/cosign-installer@v3
+      - if: github.ref == 'refs/heads/main'
+        run: cosign sign --yes "ghcr.io/${{ github.repository }}/pv-${{ matrix.image }}:${{ github.sha }}"

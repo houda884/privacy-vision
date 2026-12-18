@@ -1,0 +1,13 @@
+apiVersion: 1
+datasources:
+  - name: PrivacyVision-Postgres
+    uid: pv-postgres
+    type: postgres
+    url: postgres:5432
+    user: grafana_ro
+    jsonData: {database: pv, sslmode: disable, postgresVersion: 1600}
+    secureJsonData: {password: "${GRAFANA_DB_PASSWORD}"}
+  - name: PrivacyVision-Prometheus
+    uid: pv-prometheus
+    type: prometheus
+    url: http://prometheus:9090

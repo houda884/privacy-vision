@@ -1,0 +1,22 @@
+# Variante conteneur : tout vient de l'environnement (voir docker-compose.yml / .env).
+detector: {backend: yolo, weights: "${DETECTOR_WEIGHTS:-yolov8n.pt}", conf: 0.35, imgsz: 640}
+privacy:
+  face_model: /app/models/face_detection_yunet_2023mar.onnx
+  retention_days: ${RETENTION_DAYS:-14}
+  clips_dir: /data/clips
+alerts:
+  log: true
+  mqtt:
+    host: ${MQTT_HOST:-mosquitto}
+    port: 8883
+    username: ${MQTT_USER}
+    password: ${MQTT_PASSWORD}
+    ca_certs: /certs/ca.crt
+monitoring: {prometheus_port: 9108}
+cameras:
+  - id: cam1
+    source: ${CAM1_SOURCE:-/samples/demo.mp4}
+    lines: [{name: entree, start: [0.0, 0.5], end: [1.0, 0.5]}]
+    zones:
+      - {name: zone_interdite, kind: restricted, polygon: [[0.6, 0.05], [0.95, 0.05], [0.95, 0.4], [0.6, 0.4]]}
+      - {name: hall, kind: monitored, max_dwell_s: 30, polygon: [[0.05, 0.55], [0.55, 0.55], [0.55, 0.95], [0.05, 0.95]]}

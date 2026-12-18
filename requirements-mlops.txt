@@ -1,0 +1,8 @@
+-r requirements.txt
+mlflow>=2.16
+dvc>=3.50
+onnx>=1.16
+onnxruntime>=1.18
+pandas>=2.2
+scipy>=1.13
+evidently>=0.4,<0.5

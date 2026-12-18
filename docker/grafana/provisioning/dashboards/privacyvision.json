@@ -1,0 +1,155 @@
+{
+ "title": "Privacy Vision - Statistiques",
+ "uid": "pv-main",
+ "schemaVersion": 39,
+ "version": 1,
+ "refresh": "30s",
+ "time": {
+  "from": "now-24h",
+  "to": "now"
+ },
+ "tags": [
+  "privacyvision"
+ ],
+ "panels": [
+  {
+   "id": 1,
+   "title": "Événements par heure et par type",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 16,
+    "h": 8
+   },
+   "datasource": {
+    "type": "postgres",
+    "uid": "pv-postgres"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "time_series",
+     "rawSql": "SELECT $__timeGroupAlias(occurred_at,'1h'), type AS metric, count(*) AS value FROM events WHERE $__timeFilter(occurred_at) AND type <> 'clip_saved' GROUP BY 1,2 ORDER BY 1"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "title": "Entrées / sorties",
+   "type": "stat",
+   "gridPos": {
+    "x": 16,
+    "y": 0,
+    "w": 8,
+    "h": 8
+   },
+   "datasource": {
+    "type": "postgres",
+    "uid": "pv-postgres"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "table",
+     "rawSql": "SELECT sum(CASE WHEN type='line_in' THEN 1 ELSE 0 END) AS entrees, sum(CASE WHEN type='line_out' THEN 1 ELSE 0 END) AS sorties FROM events WHERE $__timeFilter(occurred_at)"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "title": "Alertes récentes (intrusion, maraudage)",
+   "type": "table",
+   "gridPos": {
+    "x": 0,
+    "y": 8,
+    "w": 24,
+    "h": 8
+   },
+   "datasource": {
+    "type": "postgres",
+    "uid": "pv-postgres"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "table",
+     "rawSql": "SELECT occurred_at AS \"heure\", camera_id AS \"caméra\", type, zone, duration_s AS \"durée (s)\", clip FROM events WHERE type IN ('intrusion','loitering') AND $__timeFilter(occurred_at) ORDER BY 1 DESC LIMIT 50"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "title": "FPS edge",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 0,
+    "y": 16,
+    "w": 8,
+    "h": 7
+   },
+   "datasource": {
+    "type": "prometheus",
+    "uid": "pv-prometheus"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "pv_fps"
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "title": "Latence d'alerte (ms)",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 8,
+    "y": 16,
+    "w": 8,
+    "h": 7
+   },
+   "datasource": {
+    "type": "prometheus",
+    "uid": "pv-prometheus"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "pv_alert_latency_ms"
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "title": "Température / charge CPU",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 16,
+    "y": 16,
+    "w": 8,
+    "h": 7
+   },
+   "datasource": {
+    "type": "prometheus",
+    "uid": "pv-prometheus"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "pv_temperature_c"
+    },
+    {
+     "refId": "B",
+     "expr": "pv_cpu_percent"
+    }
+   ]
+  }
+ ]
+}

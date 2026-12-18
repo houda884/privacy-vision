@@ -1,0 +1,29 @@
+# Pipeline reproductible : `dvc repro` rejoue entraînement -> export -> évaluation -> barrière.
+# Données (data/person, data/calib) suivies par DVC ; jamais de vidéo brute de personnes identifiables.
+stages:
+  train:
+    cmd: python mlops/train.py --params params.yaml --out models/person_ft.pt
+    deps: [mlops/train.py, data/person]
+    params: [train]
+    outs: [models/person_ft.pt]
+  export:
+    cmd: python mlops/export.py --weights models/person_ft.pt --out-dir models/export
+    deps: [mlops/export.py, models/person_ft.pt, data/calib]
+    params: [export]
+    outs: [models/export]
+  evaluate_fp32:
+    cmd: python mlops/evaluate.py --weights models/export/model_fp32.onnx --variant fp32 --mlflow
+    deps: [mlops/evaluate.py, models/export/model_fp32.onnx]
+    metrics: [reports/metrics_fp32.json]
+  evaluate_int8:
+    cmd: python mlops/evaluate.py --weights models/export/model_int8.onnx --variant int8 --mlflow
+    deps: [mlops/evaluate.py, models/export/model_int8.onnx]
+    metrics: [reports/metrics_int8.json]
+  events:
+    cmd: python mlops/eval_events.py --out reports/events.json
+    deps: [mlops/eval_events.py, src/privacyvision/events.py, src/privacyvision/simulate.py]
+    metrics: [reports/events.json]
+  gate:
+    cmd: python mlops/quality_gate.py --metrics reports/metrics_int8.json --events reports/events.json
+    deps: [reports/metrics_int8.json, reports/events.json, params.yaml]
+    params: [gate]
