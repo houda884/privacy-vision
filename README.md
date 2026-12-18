@@ -88,3 +88,37 @@ python mlops/quality_gate.py --metrics reports/metrics_int8.json
 
 ## Commandes utiles
 `make test` · `make lint` · `make security` · `python mlops/eval_events.py` · `python -m privacyvision purge --config configs/cameras.yaml`
+---
+
+## 🎥 Vidéos de démonstration
+
+| # | Fichier | Description |
+|---|---|---|
+| 1 | `samples/demo.mp4` | Vidéo originale (extrait piétons MOT17, 1920x1080, 8 s) - CC BY-NC-SA 3.0 |
+| 2 | `samples/demo_720p.mp4` | Démo pipeline piétons 720p (YOLOv8n + ByteTrack + zones + floutage têtes) |
+| 3 | `samples/demo_ma_plates_long.mp4` | Démo floutage plaques marocaines synthétiques (`models/plates.pt`, `plate_conf: 0.15`) |
+
+### Commandes de lancement
+
+Vidéo originale :
+    python -m privacyvision run --config configs\cameras.yaml --source samples\demo.mp4 --display
+
+Vidéo démo piétons (mettre plate_model: null dans configs/cameras.yaml) :
+    python -m privacyvision run --config configs\cameras.yaml --source samples\demo_720p.mp4 --display
+
+Vidéo plaques marocaines (mettre plate_model: models/plates.pt et plate_conf: 0.15) :
+    python -m privacyvision run --config configs\cameras.yaml --source samples\demo_ma_plates_long.mp4 --display
+
+### Clips d'événements floutés
+
+Les clips d'événements sont générés dans :
+
+    data/clips/cam_demo/<AAAAMMJJ>/<heure>_<hash>.mp4
+
+Ouvrir le dernier clip :
+
+    $clip = Get-ChildItem data\clips -Recurse -Filter *.mp4 | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+    Start-Process $clip.FullName
+
+Note vie privée : aucune vidéo brute identifiable n'est versionnée.
+samples/demo_long.mp4 (~641 Mo) reste hors Git et peut être régénéré avec ffmpeg -stream_loop.

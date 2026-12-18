@@ -48,3 +48,9 @@ mlruns/
 mlflow.db
 reports/
 *.log
+
+# Exceptions : vidéos de démonstration autorisées dans Git
+!samples/demo.mp4
+!samples/demo_720p.mp4
+!samples/demo_ma_plates.mp4
+!samples/demo_ma_plates_long.mp4
