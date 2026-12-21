@@ -31,7 +31,6 @@ def make_frame():
         txt = f"{random.randint(10000,99999)} {random.choice(string.ascii_uppercase)} {random.randint(1,99)}"
         cv2.putText(frame, txt, (px1+8, py2-22), cv2.FONT_HERSHEY_SIMPLEX, 1.1, (10, 10, 10), 3, cv2.LINE_AA)
 
-        # Clamp box dans l'image pour le label
         bx1, by1 = max(0, px1), max(0, py1)
         bx2, by2 = min(W-1, px2), min(H-1, py2)
         if bx2 - bx1 > 20 and by2 - by1 > 10:

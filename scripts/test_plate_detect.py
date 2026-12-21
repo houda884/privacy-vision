@@ -2,7 +2,7 @@
 from ultralytics import YOLO
 
 cap = cv2.VideoCapture("samples/demo_ma_plates.mp4")
-for _ in range(55):  # aller vers frame 53
+for _ in range(55):
     ok, frame = cap.read()
     if not ok: break
 cv2.imwrite("data/frame_test_plate.jpg", frame)
